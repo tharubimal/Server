@@ -1,6 +1,7 @@
 import express from "express";
 import authRoutes from "./routes/auth.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.middleware.js";
+import CustomError from "./utils/customError.util.js";
 
 //? npm i --save-dev @types/package-name
 //? npm i -D @types/package-name
@@ -24,11 +25,12 @@ app.use("/api/v1/auth", authRoutes);
 
 //* fallback route handling
 app.use((req, _ ,next) => {
-    const message = `Can not ${req.method} on ${req.path}`;
-    const error: any = new Error(message);
-    error.statusCOde = 404;
-    error.status = "Failed";
-    error.success = false;
+    // const message = `Can not ${req.method} on ${req.path}`;
+    // const error: any = new Error(message);
+    // error.statusCOde = 404;
+    // error.status = "Failed";
+    // error.success = false;
+    const error = new CustomError(`Can not ${req.method} on ${req.path}`, 404);
 
     next(error);
 })

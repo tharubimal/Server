@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import User from "../models/user.model.js";
+import CustomError from "../utils/customError.util.js";
 
 //* create account
 export const register = async (
@@ -11,17 +12,18 @@ export const register = async (
     const { full_name, email, password, phone } = req.body;
 
     if(!password) {
-      const error:any = new Error("Password is required");
-      error.status = "Failed";
-      error.statusCode = 400;
-      throw error;
+      // const error:any = new Error("Password is required");
+      // error.status = "Failed";
+      // error.statusCode = 400;
+      throw new CustomError("Password is required", 400);
     }
 
     if(!email) {
-      const error:any = new Error("Email is required");
-      error.status = "Failed";
-      error.statusCode = 400;
-      throw error;
+      // const error:any = new Error("Email is required");
+      // error.status = "Failed";
+      // error.statusCode = 400;
+      // throw error;
+      throw new CustomError("Email is required", 400);
     }
 
     if(!full_name) {
@@ -30,10 +32,11 @@ export const register = async (
     //   status: "error",
     //   data: null,
     // })
-      const error:any = new Error("Full name is required");
-      error.status = "Failed";
-      error.statusCode = 400;
-      throw error;
+      // const error:any = new Error("Full name is required");
+      // error.status = "Failed";
+      // error.statusCode = 400;
+      // throw error;
+      throw new CustomError("Full name is required", 400);
     }
 
     // Check required fields
@@ -87,17 +90,19 @@ export const login = async (
     const { email, password } = req.body;
 
     if(!password) {
-      const error:any = new Error("Password is required");
-      error.status = "Failed";
-      error.statusCode = 400;
-      throw error;
+      // const error:any = new Error("Password is required");
+      // error.status = "Failed";
+      // error.statusCode = 400;
+      // throw error;
+      throw new CustomError("Password is required", 400);
     }
 
     if(!email) {
-      const error:any = new Error("Email is required");
-      error.status = "Failed";
-      error.statusCode = 400;
-      throw error;
+      // const error:any = new Error("Email is required");
+      // error.status = "Failed";
+      // error.statusCode = 400;
+      // throw error;
+      throw new CustomError("Email is required", 400);
     }
 
     //* find user by email
@@ -113,20 +118,22 @@ export const login = async (
     // }
 
     if (!user) {
-      const error:any = new Error("credentials does not match");
-      error.status = "Failed";
-      error.statusCode = 404;
-      throw error;
+      // const error:any = new Error("credentials does not match");
+      // error.status = "Failed";
+      // error.statusCode = 404;
+      // throw error;
+      throw new CustomError("credentials does not match", 404);
     }
 
     //* Compare passwords
     const isPasswordMatched = user.password === password;
 
     if(!isPasswordMatched) {
-      const error:any = new Error("credentials does not match");
-      error.status = "Fail";
-      error.statusCode = 401;
-      throw error;
+      // const error:any = new Error("credentials does not match");
+      // error.status = "Fail";
+      // error.statusCode = 401;
+      // throw error;
+      throw new CustomError("credentials does not match", 401);
     }
 
     // todo: generate jwt token
