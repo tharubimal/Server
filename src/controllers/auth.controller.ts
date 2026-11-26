@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import User from "../models/user.model.js";
 import CustomError from "../utils/customError.util.js";
+import { hashPassword } from "../utils/bcrypt.util.js";
 
 //* create account
 export const register = async (
@@ -61,13 +62,17 @@ export const register = async (
       });
     }
 
-    // Create new user
+    //* Create new user
     const user = await User.create({
       full_name,
       email,
       password,
       phone,
     });
+
+    const hash = await hashPassword(password);
+
+    user.password = hash;
 
    res.status(201).json({
       message: "Account created successfully",
@@ -109,7 +114,7 @@ export const login = async (
     const user = await User.findOne({ email });
 
     // Check required fields
-    // if (!email || !password) {
+    // if (!email || !password) { 
     //   return res.status(400).json({
     //     message: "Email and password are required",
     //     status: "error",
@@ -135,6 +140,8 @@ export const login = async (
       // throw error;
       throw new CustomError("credentials does not match", 401);
     }
+    // todo: hashing
+
 
     // todo: generate jwt token
 

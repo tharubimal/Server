@@ -1,0 +1,15 @@
+import bcrypt from "bcryptjs";
+import CustomError from "./customError.util.js";
+
+export const hashPassword = async (password: string) => {
+    try{
+        const salt = await bcrypt.genSalt(10);
+        return await bcrypt.hash(password, salt);
+
+    } catch (error) {
+        console.log(error);
+        throw new  CustomError("something went wrong", 500);
+    }
+};
+
+//todo: compare password

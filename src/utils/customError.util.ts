@@ -12,7 +12,7 @@ export default class CustomError extends Error {
         this.success = false;
 
         //* creatwe a .stack property on targetObject, which when accessed returns a 
-        //*  string representing the location in the code at which Error.captureStackTrace() was called.
+        //* string representing the location in the code at which Error.captureStackTrace() was called.
         Error.captureStackTrace(this, CustomError);
     
     }
