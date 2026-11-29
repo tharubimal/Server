@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import User from "../models/user.model.js";
 import CustomError from "../utils/customError.util.js";
-import { hashPassword } from "../utils/bcrypt.util.js";
+import { comparePassword, hashPassword } from "../utils/bcrypt.util.js";
+import { generateJwtToken } from "../utils/jwt.util.js";
 
 //* create account
 export const register = async (
@@ -70,14 +71,22 @@ export const register = async (
       phone,
     });
 
+
+    //* Hash password
     const hash = await hashPassword(password);
 
     user.password = hash;
 
+    //* save user to database
+    await user.save();
+
+    const { password: __, ...userData } = user.toObject();
+
+
    res.status(201).json({
       message: "Account created successfully",
       status: "success",
-      data: user,
+      data: userData,
       success: true,
     });
   } catch (error: any) {
@@ -131,7 +140,8 @@ export const login = async (
     }
 
     //* Compare passwords
-    const isPasswordMatched = user.password === password;
+    // const isPasswordMatched = user.password === password;
+    const isPasswordMatched = await comparePassword(password, user.password);
 
     if(!isPasswordMatched) {
       // const error:any = new Error("credentials does not match");
@@ -140,16 +150,34 @@ export const login = async (
       // throw error;
       throw new CustomError("credentials does not match", 401);
     }
-    // todo: hashing
 
 
-    // todo: generate jwt token
+    //* generate jwt token
+    const access_token = generateJwtToken({
+      _id: user._id,
+      email: user.email,
+      full_name: user.full_name,
+      role: user.role,
+    });
+
+
+    //* remove password from user object
+    const {password:__, ...userData} = user.toObject();
 
     //* send success response
-    return res.status(201).json({
+    return res.status(201).cookie("access_token", access_token, {
+      httpOnly: true,
+      secure: false, // Set to true in production
+      sameSite: "none", // Set to "none" in production
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    })
+    .json({
       message: "Login successful",
       status: "success",
-      data: user,
+      data: {
+        user: userData,
+        access_token,
+      },
       success: true,
     });
   } catch (error: any) {
@@ -158,5 +186,79 @@ export const login = async (
 };
 
 //* change password
+export const changePassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email, old_password, new_password } = req.body;
+
+    if(!email) {
+      throw new CustomError("Email ios required", 400);
+    }
+
+    if(!old_password){
+      throw new CustomError("Old password is required", 400);
+    }
+
+    if(!new_password){
+      throw new CustomError("New password is required", 400);
+    }
+
+    //* find user by email
+    const user = await User.findOne ({ email});
+
+    if(!user) {
+      throw new CustomError("Account not found", 404);
+    }
+
+    //* compare old password with the new password
+    const isPasswordMatched = await comparePassword(old_password, user.password);
+
+    if(!isPasswordMatched){
+      throw new CustomError("Old password is incorrect", 400);
+    }
+
+    //* hash new password
+    const hash = await hashPassword(new_password);
+
+    user.password = hash;
+
+    //* save user to database
+    await user.save();
+
+    res.status(201).json({
+      message: "Password changed successfully",
+      status: "success",
+      data: null,
+      success: true,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+}
+
+//* get profile
+export const getProfile = async (req: Request, res: Response, next: NextFunction) => {
+  try{
+    const { id} = req.params;
+
+    //* find user by id
+    const user = await User.findById(id).select("-password");
+
+    if(!user) {
+      throw new CustomError("Account not found", 404);
+    }
+
+    res.status(200).json({
+      message: "Profile fetched successfully",
+      status: "success",
+      data: null,
+      success: true,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+}
 
 //* forgot password
+

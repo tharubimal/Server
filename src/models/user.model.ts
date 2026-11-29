@@ -2,7 +2,7 @@
 // full_name , email, password, phone, profile_image
 import mongoose, {Document} from "mongoose";
 
-enum Role {
+export enum Role {
     ADMIN = "ADMIN",
     USER = "USER",
 }

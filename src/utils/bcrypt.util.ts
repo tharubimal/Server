@@ -13,3 +13,12 @@ export const hashPassword = async (password: string) => {
 };
 
 //todo: compare password
+export const comparePassword = async (password: string, hash: string) => {
+    try {
+        return await bcrypt.compare(password, hash);
+    } catch (error) {
+        console.log(error);
+        throw new CustomError("something went wrong", 500);
+    }
+}
+
