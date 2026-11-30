@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from "express";
+import ENV_CONFIG from "../config/env.config.js";
 
 export const errorHandler =(
     error: any,
-    req: Request,
+    _: Request,
     res: Response,
-    next: NextFunction
+    __: NextFunction
 ) =>{
     const statusCode = error?.statusCOde ?? 500;
     const status = error?.status?? "ERROR";
@@ -17,6 +18,6 @@ export const errorHandler =(
         status,
         data: null,
         success,
-        stack: error?.stack ?? null,
+        stack: ENV_CONFIG.NODE_ENV === "development" ? error?.stack : null,
     })
 }

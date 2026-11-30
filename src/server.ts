@@ -1,15 +1,16 @@
 import app from "./app.js";
 import http from "http";
 import connectDatabase from "./config/db.config.js";
+import ENV_CONFIG from "./config/env.config.js";
 
-const PORT = 8000;
-const DB_URL = "mongodb://localhost:27017/team_19_project";
+const PORT = ENV_CONFIG.PORT ?? 8000;
+const DB_URI = ENV_CONFIG.DB_URI;
 
 //* http server
 const server = http.createServer(app);
 
 //* connect database
-connectDatabase(DB_URL);
+connectDatabase(DB_URI);
 
 //* listening for requests
 server.listen(PORT, () => {

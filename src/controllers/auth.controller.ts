@@ -3,6 +3,9 @@ import User from "../models/user.model.js";
 import CustomError from "../utils/customError.util.js";
 import { comparePassword, hashPassword } from "../utils/bcrypt.util.js";
 import { generateJwtToken } from "../utils/jwt.util.js";
+import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
+import { generateResetToken } from "../utils/generateResetToken.util.js";
+import ENV_CONFIG from "../config/env.config.js";
 
 //* create account
 export const register = async (
@@ -82,13 +85,20 @@ export const register = async (
 
     const { password: __, ...userData } = user.toObject();
 
+    //* send success response
+  //  res.status(201).json({
+  //     message: "Account created successfully",
+  //     status: "success",
+  //     data: userData,
+  //     success: true,
+  //   });
 
-   res.status(201).json({
-      message: "Account created successfully",
-      status: "success",
-      data: userData,
-      success: true,
-    });
+  //* send success response using utility function */
+  sendSuccessResponse(res, {
+    message: "Account created successfully",
+    statusCode: 201,
+    data: userData,
+  });
   } catch (error: any) {
     next(error);
   }
@@ -164,22 +174,33 @@ export const login = async (
     //* remove password from user object
     const {password:__, ...userData} = user.toObject();
 
-    //* send success response
-    return res.status(201).cookie("access_token", access_token, {
-      httpOnly: true,
-      secure: false, // Set to true in production
-      sameSite: "none", // Set to "none" in production
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    //* set cookie
+    res.cookie("access_token", access_token, {
+      httpOnly: ENV_CONFIG.NODE_ENV !== "development", // Set to true in production
+      secure: ENV_CONFIG.NODE_ENV !== "development", // Set to true in production
+      sameSite: ENV_CONFIG.NODE_ENV === "development" ? "lax" : "none", // Set to "none" in production
+      maxAge: Number(ENV_CONFIG.COOKIE_EXPIRES_IN) * 24 * 60 * 60 * 1000, // 7 days
     })
-    .json({
+
+    //* send success response
+    sendSuccessResponse(res, {
+      statusCode: 201,
       message: "Login successful",
-      status: "success",
       data: {
         user: userData,
         access_token,
       },
-      success: true,
     });
+
+    // .json({
+    //   message: "Login successful",
+    //   status: "success",
+    //   data: {
+    //     user: userData,
+    //     access_token,
+    //   },
+    //   success: true,
+    // });
   } catch (error: any) {
     next(error);
   }
@@ -224,11 +245,16 @@ export const changePassword = async (req: Request, res: Response, next: NextFunc
     //* save user to database
     await user.save();
 
-    res.status(201).json({
+    // res.status(201).json({
+    //   message: "Password changed successfully",
+    //   status: "success",
+    //   data: null,
+    //   success: true,
+    // });
+    sendSuccessResponse(res, {
+      statusCode: 201,
       message: "Password changed successfully",
-      status: "success",
       data: null,
-      success: true,
     });
 
   } catch (error) {
@@ -248,11 +274,17 @@ export const getProfile = async (req: Request, res: Response, next: NextFunction
       throw new CustomError("Account not found", 404);
     }
 
-    res.status(200).json({
+    // res.status(200).json({
+    //   message: "Profile fetched successfully",
+    //   status: "success",
+    //   data: null,
+    //   success: true,
+    // });
+
+    sendSuccessResponse(res, {
+      statusCode: 200,
       message: "Profile fetched successfully",
-      status: "success",
-      data: null,
-      success: true,
+      data: user,
     });
 
   } catch (error) {
@@ -261,4 +293,42 @@ export const getProfile = async (req: Request, res: Response, next: NextFunction
 }
 
 //* forgot password
+export const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email } = req.body;
 
+    if(!email) {
+      throw new CustomError("Email is required", 400);
+    }
+
+    //* find user by email
+    const user = await User.findOne ({ email});
+
+    if(!user) {
+      throw new CustomError("Account not found", 404);
+    }
+
+    //* generate reset token
+    const resetToken = generateResetToken({ email });
+
+    //* save reset token to database
+    user.set("resetToken", resetToken);
+    await user.save();
+
+    // res.status(200).json({
+    //   message: "Password reset link sent successfully",
+    //   status: "success",
+    //   data: null,
+    //   success: true,
+    // });
+
+    sendSuccessResponse(res, {
+      statusCode: 200,
+      message: "Password reset link sent successfully",
+      data: null,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+}
