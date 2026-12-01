@@ -6,14 +6,14 @@ import { generateJwtToken } from "../utils/jwt.util.js";
 import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
 import { generateResetToken } from "../utils/generateResetToken.util.js";
 import ENV_CONFIG from "../config/env.config.js";
+import { asyncHandler } from "../utils/asyncHandler.util.js";
 
 //* create account
-export const register = async (
+export const register = asyncHandler (async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  try {
     const { full_name, email, password, phone } = req.body;
 
     if(!password) {
@@ -99,18 +99,13 @@ export const register = async (
     statusCode: 201,
     data: userData,
   });
-  } catch (error: any) {
-    next(error);
-  }
-};
+  });
 
 //* login
-export const login = async (
+export const login = asyncHandler (async (
   req: Request,
-  res: Response,
-  next: NextFunction,
+  res: Response
 ) => {
-  try {
     const { email, password } = req.body;
 
     if(!password) {
@@ -201,14 +196,11 @@ export const login = async (
     //   },
     //   success: true,
     // });
-  } catch (error: any) {
-    next(error);
-  }
-};
+  });
 
 //* change password
-export const changePassword = async (req: Request, res: Response, next: NextFunction) => {
-  try {
+export const changePassword = asyncHandler(async (req: Request, res: Response) => {
+
     const { email, old_password, new_password } = req.body;
 
     if(!email) {
@@ -257,14 +249,11 @@ export const changePassword = async (req: Request, res: Response, next: NextFunc
       data: null,
     });
 
-  } catch (error) {
-    next(error);
-  }
-}
+  }); 
 
 //* get profile
-export const getProfile = async (req: Request, res: Response, next: NextFunction) => {
-  try{
+export const getProfile = asyncHandler(async (req: Request, res: Response) => {
+  
     const { id} = req.params;
 
     //* find user by id
@@ -287,14 +276,10 @@ export const getProfile = async (req: Request, res: Response, next: NextFunction
       data: user,
     });
 
-  } catch (error) {
-    next(error);
-  }
-}
+});
 
 //* forgot password
-export const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
-  try {
+export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
     const { email } = req.body;
 
     if(!email) {
@@ -327,8 +312,4 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
       message: "Password reset link sent successfully",
       data: null,
     });
-
-  } catch (error) {
-    next(error);
-  }
-}
+});
