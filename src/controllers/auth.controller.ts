@@ -15,6 +15,10 @@ export const register = asyncHandler (async (
   next: NextFunction,
 ) => {
     const { full_name, email, password, phone } = req.body;
+    const file = req.file;
+    console.log(file);
+
+    
 
     if(!password) {
       // const error:any = new Error("Password is required");

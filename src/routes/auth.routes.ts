@@ -3,14 +3,20 @@ import { login, register } from "../controllers/auth.controller.js";
 import { changePassword } from "../controllers/auth.controller.js";
 import { getProfile } from "../controllers/auth.controller.js";
 import { forgotPassword } from "../controllers/auth.controller.js";
+import multerUpload from "../middlewares/multer.middleware.js"; // Import the multerUpload function from the middleware
 
+//* Call the multerUpload function to get the upload instance
+const upload = multerUpload(); // Call the multerUpload function to get the upload instance
+
+//* Create a new router instance
 const router = express.Router();
 
 //* login
 router.post("/login", login);
 
 //* register
-router.post("/register", register);
+router.post("/register",upload.single("profile_image"), register);
+
 
 //* get profile
 router.get("/profile/:id", getProfile);
@@ -22,4 +28,3 @@ router.put("/change-password", changePassword);
 router.post("/forgot-password", forgotPassword);
 
 export default router;
-
