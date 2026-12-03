@@ -2,6 +2,7 @@ import express from "express";
 import authRoutes from "./routes/auth.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 import CustomError from "./utils/customError.util.js";
+import cookieParser from "cookie-parser";
 
 //? npm i --save-dev @types/package-name
 //? npm i -D @types/package-name
@@ -9,6 +10,7 @@ import CustomError from "./utils/customError.util.js";
 const app = express();
 
 //* using middlewares
+app.use(cookieParser());
 app.use(express.json({limit:"10mb"}));
 
 //* ping route
