@@ -20,7 +20,6 @@ const authenticate = (roles?: Role[]) => {
 
             //* verify access token
             const decoded_data = verifyToken(access_token);
-            console.log(decoded_data);
 
             //* decode the token and check if the user has the required role
             if(!decoded_data) {
@@ -31,6 +30,14 @@ const authenticate = (roles?: Role[]) => {
             if (roles && roles.length > 0 && !roles.includes(decoded_data.role)) {
                 throw new CustomError("Unauthorized , you don't have permission to access this resource", 403);
             }
+            
+            req.user = {
+              _id: decoded_data._id,
+              email: decoded_data.email,
+              role: decoded_data.role,
+              full_name: decoded_data.full_name,
+            };
+            
             next();
         } catch (error) {
             next(error);
