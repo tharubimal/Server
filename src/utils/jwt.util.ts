@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import { Role } from "../models/user.model.js";
+import { Role } from "../types/enum.types.js";
 import ENV_CONFIG from "../config/env.config.js";
 
 interface IJwtPayload {
@@ -10,6 +10,10 @@ interface IJwtPayload {
     full_name: string;
 }
 
+interface IJwtReturn extends IJwtPayload {
+    iat: number;
+    exp: number;
+}
 //* Generate JWT token
 export const generateJwtToken = (payload: IJwtPayload) => {
     const token = jwt.sign(payload, ENV_CONFIG.JWT_SECRET, {
@@ -19,3 +23,6 @@ export const generateJwtToken = (payload: IJwtPayload) => {
 }
 
 //* Verify JWT token
+export const verifyToken = (token: string): IJwtReturn => {
+    return jwt.verify(token, ENV_CONFIG.JWT_SECRET) as IJwtReturn;
+}

@@ -1,11 +1,7 @@
 // mongoose model for user
 // full_name , email, password, phone, profile_image
 import mongoose, {Document} from "mongoose";
-
-export enum Role {
-    ADMIN = "ADMIN",
-    USER = "USER",
-}
+import { Role } from "../types/enum.types.js";
 
 //* user interface
 interface IUserDocument extends Document {

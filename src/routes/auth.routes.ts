@@ -4,6 +4,7 @@ import { changePassword } from "../controllers/auth.controller.js";
 import { getProfile } from "../controllers/auth.controller.js";
 import { forgotPassword } from "../controllers/auth.controller.js";
 import multerUpload from "../middlewares/multer.middleware.js"; // Import the multerUpload function from the middleware
+import authenticate from "../middlewares/authenticate.middleware.js";
 
 //* Call the multerUpload function to get the upload instance
 const upload = multerUpload(); // Call the multerUpload function to get the upload instance
@@ -22,7 +23,7 @@ router.post("/register",upload.single("profile_image"), register);
 router.get("/profile/:id", getProfile);
 
 //* change password
-router.put("/change-password", changePassword);
+router.put("/change-password",authenticate(), changePassword);
 
 //* forgot password
 router.post("/forgot-password", forgotPassword);
