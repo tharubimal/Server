@@ -1,8 +1,8 @@
 import { Router } from "express";
 
 import {
-  getAllCategories,
-  getCategoryById,
+  getAll,
+  getById,
   createCategory,
   updateCategory,
   deleteCategory,
@@ -11,10 +11,10 @@ import {
 const router = Router();
 
 //! getAll
-router.get("/", getAllCategories);
+router.get("/", getAll);
 
 //! getById
-router.get("/:id", getCategoryById);
+router.get("/:id", getById);
 
 //! create
 router.post("/", createCategory);

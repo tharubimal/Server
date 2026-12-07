@@ -1,4 +1,4 @@
-import mongoose, { Document } from "mongoose";
+import mongoose from "mongoose";
 import { IImage } from "../types/global.types.js";
 
 const ImageSchema = new mongoose.Schema<IImage>({

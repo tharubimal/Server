@@ -27,6 +27,7 @@ export const uploadFileToCloud = async (file: Express.Multer.File, dir = "/",) =
 export const deleteFileFromCloud = async (public_id: string) => {
   try {
     await cloudinary.uploader.destroy(public_id);
+    return true;
   } catch (error) {
     console.log(error);
     throw error;

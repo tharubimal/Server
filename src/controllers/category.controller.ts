@@ -2,22 +2,33 @@ import { Request, Response } from "express";
 import Category from "../models/category.model.js";
 import {asyncHandler} from "../utils/asyncHandler.util.js";
 import { uploadFileToCloud } from "../utils/cloudinary.util.js";
+import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
+import CustomError from "../utils/customError.util.js";
+
+const upload_folder = "/category"; // Specify the folder path in Cloudinary
 
 //! getAll
-export const getAllCategories = asyncHandler(
+export const getAll = asyncHandler(
   async (req: Request, res: Response) => {
     const categories = await Category.find();
 
-    res.status(200).json({
+    // res.status(200).json({
+    //   message: "Categories fetched successfully",
+    //   status: "success",
+    //   data: categories,
+    // });
+
+    //* send success response with categories
+    sendSuccessResponse( res, {
       message: "Categories fetched successfully",
-      status: "success",
+      statusCode: 200,
       data: categories,
     });
   },
 );
 
 //! getById
-export const getCategoryById = asyncHandler(
+export const getById = asyncHandler(
   async (req: Request, res: Response) => {
     const category = await Category.findById(req.params.id);
 
@@ -26,22 +37,41 @@ export const getCategoryById = asyncHandler(
       throw new Error("Category not found");
     }
 
-    res.status(200).json({
-      message: "Category fetched successfully",
-      status: "success",
-      data: category,
-    });
+    sendSuccessResponse(
+      res, {
+        message: "Category fetched successfully",
+        statusCode: 200,
+        data: category,
+      }
+    );
   },
 );
 
 //! create
 export const createCategory = asyncHandler(
   async (req: Request, res: Response) => {
-    const category = await Category.create(req.body);
+    const {name, description} = req.body;
+    const file = req.file;
 
-    res.status(201).json({
+    if(!file) {
+      throw new CustomError("Image is required", 400);
+    }
+    const category = new Category({ name, description });
+
+    //* upload image to cloudinary
+    const {path, public_id} = await uploadFileToCloud(file, upload_folder);
+
+    category.image = {
+      path,
+      public_id,
+    };
+
+    //* save category to database
+    await category.save();
+
+    sendSuccessResponse( res, {
       message: "Category created successfully",
-      status: "success",
+      statusCode: 200,
       data: category,
     });
   },
@@ -50,22 +80,34 @@ export const createCategory = asyncHandler(
 //! update
 export const updateCategory = asyncHandler(
   async (req: Request, res: Response) => {
-    const category = await Category.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const { name, description } = req.body;
+    const file = req.file;
+
+    const category = await Category.findById(req.params.id);
 
     if (!category) {
-      res.status(404);
-      throw new Error("Category not found");
+      throw new CustomError("Category not found",404);
     }
 
-    res.status(200).json({
+    if (name) {
+      category.name = name;
+    }
+
+    if (description) {
+      category.description = description;
+    }
+
+    if (file) {
+      //* upload image to cloudinary
+      const { path, public_id } = await uploadFileToCloud(file, upload_folder);
+    }
+
+    sendSuccessResponse( res, {
       message: "Category updated successfully",
-      status: "success",
+      statusCode: 200,
       data: category,
     });
-  },
+  }
 );
 
 //! delete
@@ -78,33 +120,11 @@ export const deleteCategory = asyncHandler(
       throw new Error("Category not found");
     }
 
-    res.status(200).json({
+    sendSuccessResponse( res, {
       message: "Category deleted successfully",
-      status: "success",
+      statusCode: 200,
       data: category,
     });
   },
 );
 
-//* upload image
-export const uploadCategoryImage = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.file) {
-    res.status(400);
-    throw new Error("No file uploaded");
-  }
-
-  const { public_id, path } = await uploadFileToCloud(req.file);
-
-  const category = await Category.findByIdAndUpdate(req.params.id, { image: path }, { new: true });
-
-  if (!category) {
-    res.status(404);
-    throw new Error("Category not found");
-  }
-
-  res.status(200).json({
-    message: "Category image uploaded successfully",
-    status: "success",
-    data: category,
-  });
-});
