@@ -1,11 +1,13 @@
 //* name, logo, description
 import mongoose, {  Document } from "mongoose";
+import { IImage } from "../types/global.types.js";
+import ImageSchema from "./image.model.js";
 
 //* brand interface 
 export interface IBrandDocument extends Document {
     name: string;
-    logo?: string;
-    description?: string;
+    logo: IImage;
+    description: string;
 }
 
 const brandSchema = new mongoose.Schema<IBrandDocument>({
@@ -17,13 +19,13 @@ const brandSchema = new mongoose.Schema<IBrandDocument>({
     },
 
     logo: {
-        type: String,
-        required: [false, "Logo is not required"],
+        type: ImageSchema,
+        required: [true, "Logo is  required"],
     },
 
     description: {
         type: String,
-        required: [false, "Description is not required"],
+        required: [true, "Description is  required"],
         trim: true,
     },
 }, 

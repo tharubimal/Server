@@ -1,66 +1,59 @@
 import { Request, Response } from "express";
 import Brand from "../models/brand.model.js";
 import { asyncHandler } from "../utils/asyncHandler.util.js";
-import { uploadFileToCloud } from "../utils/cloudinary.util.js";
+import {
+  uploadFileToCloud,
+  deleteFileFromCloud,
+} from "../utils/cloudinary.util.js";
 import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
 import CustomError from "../utils/customError.util.js";
 
+const upload_folder = "/brand";
+
 //! getAll
-export const getAll = asyncHandler(
-  async (req: Request, res: Response) => {
-    const brands = await Brand.find();
+export const getAll = asyncHandler(async (req: Request, res: Response) => {
+  const brands = await Brand.find();
 
-    // res.status(200).json({
-    //   message: "Brands fetched successfully",
-    //   status: "success",
-    //   data: brands,
-    // });
-    
-
-    //* send success response with brands
-    sendSuccessResponse( res, {
-      message: "Brands fetched successfully",
-      statusCode: 200,
-      data: brands,
-    });
-
-  },
-);
+  sendSuccessResponse(res, {
+    message: "Brands fetched successfully",
+    statusCode: 200,
+    data: brands,
+  });
+});
 
 //! getById
-export const getById = asyncHandler(
-  async (req: Request, res: Response) => {
-    const brand = await Brand.findById(req.params.id);
+export const getById = asyncHandler(async (req: Request, res: Response) => {
+  const brand = await Brand.findById(req.params.id);
 
-    if (!brand) {
-      // res.status(404);
-      throw new CustomError("Brand not found", 404);
-    }
+  if (!brand) {
+    throw new CustomError("Brand not found", 404);
+  }
 
-    // res.status(200).json({
-    //   message: "Brand fetched successfully",
-    //   status: "success",
-    //   data: brand,
-    // });
-
-    //* send success response with brand
-    sendSuccessResponse(
-      res, {
-        message: "Brand fetched successfully",
-        statusCode: 200,
-        data: brand,
-      }
-    );
-  },
-);
+  sendSuccessResponse(res, {
+    message: "Brand fetched successfully",
+    statusCode: 200,
+    data: brand,
+  });
+});
 
 //! create
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const { name, description } = req.body;
+  const file = req.file;
+
+  if (!file) {
+    throw new CustomError("Brand image is required", 400);
+  }
+
+  const { path, public_id } = await uploadFileToCloud(file, upload_folder);
 
   const brand = await Brand.create({
     name,
     description,
+    logo: {
+      path,
+      public_id,
+    },
   });
 
   sendSuccessResponse(res, {
@@ -71,59 +64,61 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 //! update
-export const update = asyncHandler(async (req: Request, res: Response) => {
-  const brand = await Brand.findById(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
 
-  if (!brand) {
-    res.status(404);
-    throw new Error("Brand not found");
+export const update = asyncHandler(async (req: Request, res: Response) => {
+  const { name, description } = req.body;
+  const file = req.file;
+
+  if (!file) {
+    throw new CustomError("Brand image is required", 400);
   }
 
-  res.status(200).json({
+  const brand = await Brand.findById(req.params.id);
+
+  if (!brand) {
+    throw new CustomError("Brand not found", 404);
+  }
+
+  const oldPublicId = brand.logo.public_id;
+
+  if (name) brand.name = name;
+  if (description) brand.description = description;
+
+  const { path, public_id } = await uploadFileToCloud(file, upload_folder);
+
+  brand.logo = {
+    path,
+    public_id,
+  };
+
+  await brand.save();
+
+  await deleteFileFromCloud(oldPublicId);
+
+  sendSuccessResponse(res, {
     message: "Brand updated successfully",
-    status: "success",
+    statusCode: 200,
     data: brand,
   });
 });
 
 //! delete
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const brand = await Brand.findByIdAndDelete(req.params.id);
+  const brand = await Brand.findById(req.params.id);
 
   if (!brand) {
-    res.status(404);
-    throw new Error("Brand not found");
+    throw new CustomError("Brand not found", 404);
   }
 
-  res.status(200).json({
+  //* delete brand logo from cloudinary
+    await deleteFileFromCloud(brand.logo.public_id);
+  
+
+  await brand.deleteOne();
+
+  sendSuccessResponse(res, {
     message: "Brand deleted successfully",
-    status: "success",
-    data: brand,
-  });
-});
-
-//* upload image for brand
-export const uploadBrandImage = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.file) {
-    res.status(400);
-    throw new Error("No file uploaded");
-  }
-
-  const { public_id, path } = await uploadFileToCloud(req.file);
-
-  const brand = await Brand.findByIdAndUpdate(req.params.id, { image: path }, { new: true });
-
-  if (!brand) {
-    res.status(404);
-    throw new Error("Brand not found");
-  }
-
-  res.status(200).json({
-    message: "Brand image uploaded successfully",
-    status: "success",
+    statusCode: 200,
     data: brand,
   });
 });
