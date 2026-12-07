@@ -1,19 +1,33 @@
 import { Router } from "express";
 
 import {
-  getAllBrands,
-  getBrandById,
-  createBrand,
-  updateBrand,
-  deleteBrand,
+  getAll,
+  getById,
+  create,
+  update,
+  remove,
 } from "../controllers/brand.controller.js";
 
-const router = Router();
+import authenticate from "../middlewares/authenticate.middleware.js";
+import { Role } from "../types/enum.types.js";
+import multerUpload from "../middlewares/multer.middleware.js";
 
-router.get("/", getAllBrands);
-router.get("/:id", getBrandById);
-router.post("/", createBrand);
-router.put("/:id", updateBrand);
-router.delete("/:id", deleteBrand);
+const router = Router();
+const upload = multerUpload();
+
+// Get all brands
+router.get("/", getAll);
+
+// Get brand by ID
+router.get("/:id", getById);
+
+// Create brand (Admin only)
+router.post("/", authenticate([Role.ADMIN]), upload.single("image"), create);
+
+// Update brand (Admin only)
+router.put("/:id", authenticate([Role.ADMIN]), upload.single("image"), update);
+
+// Delete brand (Admin only)
+router.delete("/:id", authenticate([Role.ADMIN]), remove);
 
 export default router;
