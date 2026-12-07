@@ -7,6 +7,9 @@ import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
 import { generateResetToken } from "../utils/generateResetToken.util.js";
 import ENV_CONFIG from "../config/env.config.js";
 import { asyncHandler } from "../utils/asyncHandler.util.js";
+import { uploadFileToCloud } from "../utils/cloudinary.util.js";
+
+const folder = "/profile_image"; // Specify the folder path in Cloudinary
 
 //* create account
 export const register = asyncHandler (async (
@@ -15,7 +18,7 @@ export const register = asyncHandler (async (
   next: NextFunction,
 ) => {
     const { full_name, email, password, phone } = req.body;
-    const file = req.file;
+    const file = req.file as Express.Multer.File; // Type assertion to specify the type of req.file
     console.log(file);
 
     
@@ -83,6 +86,16 @@ export const register = asyncHandler (async (
     const hash = await hashPassword(password);
 
     user.password = hash;
+
+
+    // * Upload profile image to Cloudinary
+    if (file) {
+      const { public_id, path } = await uploadFileToCloud(file, folder);
+      user.profile_image = {
+        path, 
+        public_id
+      };                               // Save the Cloudinary image URL to the user document
+    }
 
     //* save user to database
     await user.save();
@@ -205,7 +218,9 @@ export const login = asyncHandler (async (
 //* change password
 export const changePassword = asyncHandler(async (req: Request, res: Response) => {
 
-    const { email, old_password, new_password } = req.body;
+    const { old_password, new_password } = req.body;
+
+    const {email, _id} = req.user;  // from authentication middleware => req.user = {}
 
     if(!email) {
       throw new CustomError("Email ios required", 400);
@@ -220,7 +235,7 @@ export const changePassword = asyncHandler(async (req: Request, res: Response) =
     }
 
     //* find user by email
-    const user = await User.findOne ({ email});
+    const user = await User.findOne ({ email, _id});
 
     if(!user) {
       throw new CustomError("Account not found", 404);

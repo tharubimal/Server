@@ -1,9 +1,28 @@
-//* getAll
+import { Router } from "express";
 
-//* getById
+import {
+  getAllCategories,
+  getCategoryById,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "../controllers/category.controller.js";
 
-//* create
+const router = Router();
 
-//* update
+//! getAll
+router.get("/", getAllCategories);
 
-//* delete
+//! getById
+router.get("/:id", getCategoryById);
+
+//! create
+router.post("/", createCategory);
+
+//! update
+router.put("/:id", updateCategory);
+
+//! delete
+router.delete("/:id", deleteCategory);
+
+export default router;

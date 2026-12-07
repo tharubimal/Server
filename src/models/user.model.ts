@@ -2,15 +2,16 @@
 // full_name , email, password, phone, profile_image
 import mongoose, {Document} from "mongoose";
 import { Role } from "../types/enum.types.js";
+import { IImage } from "../types/global.types.js";
 
 //* user interface
 interface IUserDocument extends Document {
-    full_name: string;
-    email: string;
-    password: string;
-    phone?: string;
-    profile_image?: string;
-    role: Role;
+  full_name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  profile_image?: IImage;
+  role: Role;
 }
 
 //* user schema */
@@ -34,8 +35,18 @@ const userSchema = new mongoose.Schema<IUserDocument>({
         required: [true, "Password is required"],
     },
     profile_image: {
-        type: String,
+        type: {
+            path: {
+                type: String,
+                required: true,
+            },
+            public_id: {
+                type: String,
+                required: true,
+            },
+        },
         default: null,
+        _id: false, // Prevent Mongoose from creating an _id for the nested object
     },
     role: {
         type: String,

@@ -1,9 +1,19 @@
-//* getAll
+import { Router } from "express";
 
-//* getById
+import {
+  getAllBrands,
+  getBrandById,
+  createBrand,
+  updateBrand,
+  deleteBrand,
+} from "../controllers/brand.controller.js";
 
-//* create
+const router = Router();
 
-//* update
+router.get("/", getAllBrands);
+router.get("/:id", getBrandById);
+router.post("/", createBrand);
+router.put("/:id", updateBrand);
+router.delete("/:id", deleteBrand);
 
-//* delete
+export default router;

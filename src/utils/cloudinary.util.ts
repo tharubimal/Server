@@ -1,0 +1,34 @@
+import cloudinary  from "../config/cloudinary.config.js";
+import fs from "fs";
+
+
+//* Upload an image to Cloudinary
+export const uploadFileToCloud = async (file: Express.Multer.File, dir = "/",) => {
+    const folder = "/team_019" + dir; // Specify the folder path in Cloudinary
+  try {
+    const {public_id, secure_url: path} = await cloudinary.uploader.upload(file.path, {
+      folder: folder,
+      unique_filename: true,
+    });
+
+    if(fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
+
+    return {public_id, path};
+
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+//* delete file form cloud
+export const deleteFileFromCloud = async (public_id: string) => {
+  try {
+    await cloudinary.uploader.destroy(public_id);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};

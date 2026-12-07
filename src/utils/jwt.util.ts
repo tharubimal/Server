@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import { Role } from "../types/enum.types.js";
 import ENV_CONFIG from "../config/env.config.js";
 
-interface IJwtPayload {
+export interface IJwtPayload {
     _id: mongoose.Types.ObjectId;
     email: string;
     role: Role;

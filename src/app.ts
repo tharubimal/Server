@@ -3,6 +3,8 @@ import authRoutes from "./routes/auth.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 import CustomError from "./utils/customError.util.js";
 import cookieParser from "cookie-parser";
+import categoryRoutes from "./routes/category.routes.js";
+import brandRoutes from "./routes/brand.routes.js";
 
 //? npm i --save-dev @types/package-name
 //? npm i -D @types/package-name
@@ -24,6 +26,8 @@ app.get("/", (req, res) => {
 
 //* using routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/brands", brandRoutes);
 
 //* fallback route handling
 app.use((req, _ ,next) => {
