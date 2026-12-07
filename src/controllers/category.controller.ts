@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import Category from "../models/category.model.js";
 import {asyncHandler} from "../utils/asyncHandler.util.js";
-import { uploadFileToCloud } from "../utils/cloudinary.util.js";
+import { deleteFileFromCloud, uploadFileToCloud } from "../utils/cloudinary.util.js";
 import { sendSuccessResponse } from "../utils/sendSuccessRes.util.js";
 import CustomError from "../utils/customError.util.js";
 
@@ -48,7 +48,7 @@ export const getById = asyncHandler(
 );
 
 //! create
-export const createCategory = asyncHandler(
+export const create = asyncHandler(
   async (req: Request, res: Response) => {
     const {name, description} = req.body;
     const file = req.file;
@@ -78,7 +78,7 @@ export const createCategory = asyncHandler(
 );
 
 //! update
-export const updateCategory = asyncHandler(
+export const update = asyncHandler(
   async (req: Request, res: Response) => {
     const { name, description } = req.body;
     const file = req.file;
@@ -100,8 +100,22 @@ export const updateCategory = asyncHandler(
     if (file) {
       //* upload image to cloudinary
       const { path, public_id } = await uploadFileToCloud(file, upload_folder);
+
+      //* assign new image to category
+      category.image = {
+        path,
+        public_id,
+      };
+
+      //* delete old image from cloudinary
+      await deleteFileFromCloud(category.image.public_id);
     }
 
+    //* save category to database
+    await category.save();
+
+
+    //* send success response with updated category
     sendSuccessResponse( res, {
       message: "Category updated successfully",
       statusCode: 200,
@@ -111,14 +125,20 @@ export const updateCategory = asyncHandler(
 );
 
 //! delete
-export const deleteCategory = asyncHandler(
+export const remove = asyncHandler(
   async (req: Request, res: Response) => {
-    const category = await Category.findByIdAndDelete(req.params.id);
+    const category = await Category.findById(req.params.id);
 
     if (!category) {
-      res.status(404);
-      throw new Error("Category not found");
+      // res.status(404);
+      throw new CustomError("Category not found",404);
     }
+
+    //* delete image from cloudinary
+    await deleteFileFromCloud(category.image.public_id);
+
+    //* delete category from database
+    await category.deleteOne();
 
     sendSuccessResponse( res, {
       message: "Category deleted successfully",

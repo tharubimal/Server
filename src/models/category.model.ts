@@ -6,7 +6,7 @@ import ImageSchema from "./image.model.js";
 //* category interface
 export interface ICategoryDocument extends Document {
     name: string;
-    image?: IImage;
+    image: IImage;
     description?: string;
 }
 
