@@ -1,6 +1,7 @@
 //* name, image, description
 import mongoose, {  Document } from "mongoose";
 import { IImage } from "../types/global.types.js";
+import ImageSchema from "./image.model.js";
 
 //* category interface
 export interface ICategoryDocument extends Document {
@@ -8,6 +9,7 @@ export interface ICategoryDocument extends Document {
     image?: IImage;
     description?: string;
 }
+
 
 const categorySchema = new mongoose.Schema<ICategoryDocument>({
     name: {
@@ -17,16 +19,7 @@ const categorySchema = new mongoose.Schema<ICategoryDocument>({
         trim: true,
     },
     image: {
-        type: {
-            path: {
-                type: String,
-                required: true,
-            },
-            public_id: {
-                type: String,
-                required: true,
-            },
-        },
+        type: ImageSchema,
         required: [false, "Image is required"],
         _id: false,
     },

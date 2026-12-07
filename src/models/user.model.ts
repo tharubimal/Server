@@ -3,6 +3,7 @@
 import mongoose, {Document} from "mongoose";
 import { Role } from "../types/enum.types.js";
 import { IImage } from "../types/global.types.js";
+import ImageSchema from "./image.model.js";
 
 //* user interface
 interface IUserDocument extends Document {
@@ -35,16 +36,7 @@ const userSchema = new mongoose.Schema<IUserDocument>({
         required: [true, "Password is required"],
     },
     profile_image: {
-        type: {
-            path: {
-                type: String,
-                required: true,
-            },
-            public_id: {
-                type: String,
-                required: true,
-            },
-        },
+        type: ImageSchema,
         default: null,
         _id: false, // Prevent Mongoose from creating an _id for the nested object
     },
