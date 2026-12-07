@@ -1,6 +1,4 @@
-import { Router } from "express";
-import multer from "multer";
-
+import express from "express";
 import {
   getAll,
   getById,
@@ -10,9 +8,10 @@ import {
 } from "../controllers/category.controller.js";
 import authenticate from "../middlewares/authenticate.middleware.js";
 import { Role } from "../types/enum.types.js";
+import multerUpload from "../middlewares/multer.middleware.js"; // Import the multerUpload function from the middleware
 
-const router = Router();
-const upload = multer({ dest: "uploads/" });
+const router = express.Router();
+const upload = multerUpload(); // Call the multerUpload function to get the upload instance
 
 //! getAll
 router.get("/", getAll);
