@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Category from "../models/category.model.js";
 import {asyncHandler} from "../utils/asyncHandler.util.js";
+import { uploadFileToCloud } from "../utils/cloudinary.util.js";
 
 //! getAll
 export const getAllCategories = asyncHandler(
@@ -86,4 +87,24 @@ export const deleteCategory = asyncHandler(
 );
 
 //* upload image
+export const uploadCategoryImage = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    res.status(400);
+    throw new Error("No file uploaded");
+  }
 
+  const { public_id, path } = await uploadFileToCloud(req.file);
+
+  const category = await Category.findByIdAndUpdate(req.params.id, { image: path }, { new: true });
+
+  if (!category) {
+    res.status(404);
+    throw new Error("Category not found");
+  }
+
+  res.status(200).json({
+    message: "Category image uploaded successfully",
+    status: "success",
+    data: category,
+  });
+});
