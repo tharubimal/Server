@@ -26,7 +26,7 @@ const categorySchema = new mongoose.Schema<ICategoryDocument>({
     description: {
         type: String,
         required: [true, "Description is  required"],
-        minLength: [50, "Description must be at least 50 characters"],
+        minLength: [5, "Description must be at least 5 characters"],
         trim: true,
     },
 }, 

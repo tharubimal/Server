@@ -20,6 +20,7 @@ const authenticate = (roles?: Role[]) => {
 
             //* verify access token
             const decoded_data = verifyToken(access_token);
+            console.log(decoded_data);
 
             //* decode the token and check if the user has the required role
             if(!decoded_data) {
