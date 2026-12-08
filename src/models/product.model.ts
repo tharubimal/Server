@@ -1,5 +1,6 @@
 import { IImage } from "../types/global.types.js";
 import mongoose, { Document } from "mongoose";
+import ImageSchema from "./image.model.js";
 //* name, price, description, cover_image, stock, discount, images, brand, category, is_new_arrival, is_featured
 
 interface IProductDocument extends Document {
@@ -21,13 +22,14 @@ const productSchema = new mongoose.Schema<IProductDocument>({
     name: {
         type: String,
         required: [true, "Name is required"],
-        unique: [true, "Name must be unique"],
+        // unique: [true, "Name must be unique"],
         trim: true,
     },
     price: {
         type: Number,
         required: [true, "Price is required"],
         min: [0, "Price must be greater than or equal to 0"],
+        default: 0,
     },
     description: {
         type: String,
@@ -36,34 +38,36 @@ const productSchema = new mongoose.Schema<IProductDocument>({
         trim: true,
     },
     cover_image: {
-        type: Object,
+        type: ImageSchema,
         required: [true, "Cover image is required"],
     },
     stock: {
         type: Number,
         required: [true, "Stock is required"],
         min: [0, "Stock must be greater than or equal to 0"],
+        default: 0,
     },
     discount: {
         type: Number,
         min: [0, "Discount must be greater than or equal to 0"],
     },
     images: {
-        type: [Object],
+        type: [ImageSchema],
+        default: [],
     },
-    // brand: {
-    //     type: ,
-    //     ref: "Brand",
-    //     required: [true, "Brand is required"],
-    // },
-    // category: {
-    //     type: ,
-    //     ref: "Category",
-    //     required: [true, "Category is required"],
-    // },
+    brand: {
+        type: mongoose.Types.ObjectId,
+        ref: "Brand", // Reference to the Brand model
+        required: [true, "Brand is required"],
+    },
+    category: {
+        type: mongoose.Types.ObjectId,
+        ref: "Category",   // Reference to the Category model
+        required: [true, "Category is required"],
+    },
     is_new_arrival: {
         type: Boolean,
-        default: false,
+        default: true,
     },
     is_featured: {
         type: Boolean,
