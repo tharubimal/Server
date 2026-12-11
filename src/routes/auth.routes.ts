@@ -6,6 +6,8 @@ import { forgotPassword } from "../controllers/auth.controller.js";
 import multerUpload from "../middlewares/multer.middleware.js"; // Import the multerUpload function from the middleware
 import authenticate from "../middlewares/authenticate.middleware.js";
 import { Role } from "../types/enum.types.js";
+import { validator } from "../middlewares/validator.middleware.js";
+import { loginSchema } from "../validators/auth.validator.js"; // Import the loginSchema from the validator file
 
 //* Call the multerUpload function to get the upload instance
 const upload = multerUpload(); // Call the multerUpload function to get the upload instance
@@ -14,7 +16,7 @@ const upload = multerUpload(); // Call the multerUpload function to get the uplo
 const router = express.Router();
 
 //* login
-router.post("/login", login);
+router.post("/login",validator(loginSchema), login);
 
 //* register
 router.post("/register",upload.single("profile_image"), register);

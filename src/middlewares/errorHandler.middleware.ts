@@ -14,10 +14,11 @@ export const errorHandler =(
 
     //* send error response 
     res.status(statusCode).json({
-        message,
-        status,
-        data: null,
-        success,
-        stack: ENV_CONFIG.NODE_ENV === "development" ? error?.stack : null,
-    })
+      message,
+      status,
+      data: null,
+      success,
+      details: error?.details ?? null,
+      stack: ENV_CONFIG.NODE_ENV === "development" ? error?.stack : null,
+    });
 }
