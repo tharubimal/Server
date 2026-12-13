@@ -14,6 +14,11 @@ const ENV_CONFIG = {
     COOKIE_EXPIRES_IN: process.env.COOKIE_EXPIRES_IN ?? 7,
 
     //! NODE MAILER
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_SERVICE: process.env.SMTP_SERVICE,
+    SMTP_PORT: Number(process.env.SMTP_PORT ?? "587"),
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
 
     //! Cloudinary
     CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME!!,
