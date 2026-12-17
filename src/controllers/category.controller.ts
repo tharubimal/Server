@@ -10,8 +10,41 @@
   //! getAll
   export const getAll = asyncHandler(
     async (req: Request, res: Response) => {
-      const categories = await Category.find();
 
+      const filter: any = {};
+      const { query, page=1, limit=10 } = req.query;
+
+      const current_page = Number(page);
+      const page_limit = Number(limit);
+      const skip = (current_page - 1) * page_limit;
+
+      if (query) {
+        filter.$or = [
+          {
+            name: {
+              $regex: query,
+              $options: "i"
+            }
+          },
+          {
+            description: {
+              $regex: query,
+              $options: "i"
+            }
+          }
+        ];
+      }
+
+      const categories = await Category.find(filter).skip(skip).limit(page_limit);
+      const totalCount = await Category.countDocuments(filter);
+
+
+      // Calculate pagination details
+      const total_pages = Math.ceil(totalCount / page_limit);
+      const next_page = current_page < total_pages ? current_page + 1 : null;
+      const prev_page = current_page > 1 ? current_page - 1 : null;
+
+  
       // res.status(200).json({
       //   message: "Categories fetched successfully",
       //   status: "success",
@@ -22,7 +55,16 @@
       sendSuccessResponse( res, {
         message: "Categories fetched successfully",
         statusCode: 200,
-        data: categories,
+        data: {
+          categories,
+          pagination: {
+            current_page,
+            total: totalCount,
+            total_pages,
+            next_page,
+            prev_page,
+          },
+        },
       });
     },
   );
